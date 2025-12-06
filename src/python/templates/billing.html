@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+
+{% block title %}Billing - Package Delivery System{% endblock %}
+{% block subtitle %}View billing information{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Billing Information</h2>
+    
+    <div class="form-row" style="margin-bottom: 20px;">
+        <div class="form-group">
+            <label for="customer_id">Customer</label>
+            <select id="customer_id">
+                <option value="">Loading...</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="month">Month (Optional)</label>
+            <input type="number" id="month" min="1" max="12" placeholder="e.g., 12">
+        </div>
+        <div class="form-group">
+            <label for="year">Year (Optional)</label>
+            <input type="number" id="year" min="2020" max="2030" placeholder="e.g., 2025">
+        </div>
+        <div class="form-group" style="display: flex; align-items: flex-end;">
+            <button type="button" class="btn" onclick="loadBilling()" style="width: 100%;">Load Billing</button>
+        </div>
+    </div>
+
+    <div id="errorMessage" class="error" style="display: none;"></div>
+    <div id="billingResults"></div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Load customers dropdown
+    async function loadCustomers() {
+        try {
+            const response = await fetch('/api/dropdown-data');
+            const data = await response.json();
+            
+            const customerSelect = document.getElementById('customer_id');
+            customerSelect.innerHTML = '<option value="">Select Customer</option>';
+            data.customers.forEach(customer => {
+                const option = document.createElement('option');
+                option.value = customer.customer_id;
+                option.textContent = `${customer.first_name} ${customer.last_name} (${customer.customer_type})`;
+                customerSelect.appendChild(option);
+            });
+        } catch (error) {
+            document.getElementById('errorMessage').textContent = 'Failed to load customers: ' + error.message;
+            document.getElementById('errorMessage').style.display = 'block';
+        }
+    }
+
+    // Load billing information
+    async function loadBilling() {
+        const customerId = document.getElementById('customer_id').value;
+        const month = document.getElementById('month').value;
+        const year = document.getElementById('year').value;
+        const errorDiv = document.getElementById('errorMessage');
+        const resultsDiv = document.getElementById('billingResults');
+        
+        errorDiv.style.display = 'none';
+        resultsDiv.innerHTML = '<div class="loading">Loading billing information</div>';
+        
+        if (!customerId) {
+            errorDiv.textContent = 'Please select a customer';
+            errorDiv.style.display = 'block';
+            resultsDiv.innerHTML = '';
+            return;
+        }
+        
+        try {
+            let url = `/api/billing/${customerId}`;
+            if (month && year) {
+                url += `?month=${month}&year=${year}`;
+            }
+            
+            const response = await fetch(url);
+            const data = await response.json();
+            
+            if (!response.ok) {
+                throw new Error(data.error || 'Failed to load billing information');
+            }
+            
+            if (data.bills && data.bills.length > 0) {
+                let total = 0;
+                let html = `
+                    <h3>Billing Details</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Tracking Number</th>
+                                <th>Service</th>
+                                <th>Date</th>
+                                <th>Base Charge</th>
+                                <th>Weight Charge</th>
+                                <th>Total Charge</th>
+                                <th>Payment Method</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                `;
+                
+                data.bills.forEach(bill => {
+                    total += parseFloat(bill.total_charge);
+                    const date = new Date(bill.created_date).toLocaleDateString();
+                    const isPaid = bill.is_paid ? 'Paid' : 'Unpaid';
+                    const paidClass = bill.is_paid ? 'status-DELIVERED' : 'status-PENDING';
+                    
+                    html += `
+                        <tr>
+                            <td>${bill.tracking_number}</td>
+                            <td>${bill.service_name}</td>
+                            <td>${date}</td>
+                            <td>$${parseFloat(bill.base_charge).toFixed(2)}</td>
+                            <td>$${parseFloat(bill.weight_charge).toFixed(2)}</td>
+                            <td>$${parseFloat(bill.total_charge).toFixed(2)}</td>
+                            <td>${bill.payment_method}</td>
+                            <td><span class="status-badge ${paidClass}">${isPaid}</span></td>
+                        </tr>
+                    `;
+                });
+                
+                html += `
+                        </tbody>
+                        <tfoot>
+                            <tr style="font-weight: bold; background: #f8f9fa;">
+                                <td colspan="5" style="text-align: right;">Total:</td>
+                                <td>$${total.toFixed(2)}</td>
+                                <td colspan="2"></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                `;
+                
+                resultsDiv.innerHTML = html;
+            } else {
+                resultsDiv.innerHTML = '<p style="color: #666; font-style: italic; padding: 20px;">No billing records found for this customer.</p>';
+            }
+        } catch (error) {
+            errorDiv.textContent = error.message;
+            errorDiv.style.display = 'block';
+            resultsDiv.innerHTML = '';
+        }
+    }
+    
+    // Load customers on page load
+    loadCustomers();
+</script>
+{% endblock %}
+

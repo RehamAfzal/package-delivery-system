@@ -1,0 +1,37 @@
+PROJECT REPORT
+Package Delivery System - Database Management System
+CSC 411/511
+
+1. PROJECT OVERVIEW
+
+This project is a database management system for a package delivery company, similar to FedEx or UPS. It handles package tracking, customer management, billing, and delivery operations. The database works with both contract customers who get monthly bills and one-time customers who pay by credit card. It tracks packages from when they're created until delivery, manages trucks and warehouses, and can generate reports. There's a web interface built with Flask where customers can track packages, staff can manage shipments, and marketing can view reports. All the required queries are done and tested, and the system works with multiple users at the same time.
+
+2. DESIGN DECISIONS
+
+The relational schema was designed based on the E-R model, following normalization principles. Addresses were normalized into a separate Address table to support multiple addresses per customer and allow addresses to be shared. A PackageTracking table maintains complete history of package movements, allowing the system to track packages at any point in time. Billing information was separated from Package to support different payment methods. ServiceType and PackageType tables allow easy addition of new types without modifying the Package table. A TruckAssignment junction table supports the many-to-many relationship between trucks and employees.
+
+The web interface uses Flask because it's simple and works well with MySQL. There's a base template with navigation so users can switch between different pages. Database operations are available through API endpoints in case we want to add mobile apps later. The interface has a gradient background and uses cards for layout. All the required queries work both through the web interface and command-line scripts, which makes it easy to test and take screenshots.
+
+3. REQUIREMENTS FULFILLMENT
+
+An E-R diagram was created showing all entities, relationships, and cardinalities including Customer, Package, Recipient, ServiceType, PackageType, Billing, Warehouse, Truck, Employee, Address, PackageTracking, TruckAssignment, and Shipment. The relational design follows normalization principles with all tables in at least 3NF, proper primary and foreign keys, and indices on frequently queried columns.
+
+The database was populated with sufficient test data including multiple customers, recipients, packages in various states, billing records, and complete tracking history. Scripts were created to facilitate data generation.
+
+All required queries have been implemented: truck crash scenario finding customers and recipients with packages on truck 1721 and last successful delivery, customer with most packages and spending in past year, street with most customers, packages not delivered on time, and three types of billing queries (simple bill with customer address and amount, bill grouped by service type, and itemized bill).
+
+Different interfaces were made for different users. Customers can use the web interface to track packages, create shipments, and view bills. Staff can look up mailing info and run queries. Marketing can see sales reports. Database admins can use SQL directly. I went with a web interface instead of command-line to make it easier to use.
+
+Concurrency testing was implemented in test_concurrency.py, testing multiple simultaneous shipment creations, concurrent package tracking, simultaneous billing queries, and mixed operations. All tests completed successfully, demonstrating the system can support multiple simultaneous users.
+
+4. CHALLENGES FACED
+
+The requirement to find the street with most customers and support multiple addresses per customer led to normalizing addresses into a separate Address table, requiring careful foreign key relationship design. Tracking packages not just in the present but also looking back in time required a separate PackageTracking table with queries designed to find the most recent tracking record. Supporting both contract and one-time customers required careful Billing table design to handle different payment methods and billing cycles. A bug with MySQL Decimal types being multiplied with Python floats was resolved by explicit type conversion. Designing effective concurrency tests required understanding MySQL transaction isolation levels.
+
+5. LIMITATIONS AND FUTURE IMPROVEMENTS
+
+Current limitations include no user authentication or role-based access control, no automated package status updates, no email notifications, limited advanced reporting, and incomplete international shipping customs processing. Future improvements could include user authentication, automated status updates via barcode scanning, email and SMS notifications, mobile app development, advanced analytics, route optimization, external shipping API integration, GPS tracking, and enhanced customer portal.
+
+6. CONCLUSION
+
+This project creates a database system for a package delivery company. All the requirements are done: E-R model, relational design, test data, required queries, user interfaces, and concurrency testing. The web interface works for different types of users and the database is properly normalized. The code shows understanding of database design, SQL, web development, and handling multiple users at once. The system works and could be expanded with more features if needed.

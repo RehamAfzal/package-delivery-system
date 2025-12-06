@@ -1,0 +1,215 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+    <h2>Track Package</h2>
+    <form class="track-form" id="trackForm" style="display: flex; gap: 10px; margin-bottom: 20px;">
+        <input 
+            type="text" 
+            id="trackingNumber" 
+            placeholder="Enter tracking number (e.g., TRK-2025-001)" 
+            required
+            style="flex: 1; padding: 15px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 16px;"
+        >
+        <button type="submit" class="btn">Track</button>
+    </form>
+    <div id="errorMessage" class="error" style="display: none;"></div>
+</div>
+
+<div class="card package-info" id="packageInfo" style="display: none;">
+    <h2>Package Details</h2>
+    <div class="info-grid" id="packageDetails" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin-top: 20px;"></div>
+    
+    <div class="tracking-history" style="margin-top: 30px;">
+        <h3>Tracking History</h3>
+        <div class="timeline" id="trackingHistory" style="position: relative; padding-left: 30px;"></div>
+    </div>
+</div>
+
+<style>
+.track-form input:focus {
+    outline: none;
+    border-color: #667eea;
+}
+
+.package-info.show {
+    display: block !important;
+}
+
+.info-item {
+    padding: 15px;
+    background: #f8f9fa;
+    border-radius: 8px;
+}
+
+.info-item label {
+    display: block;
+    font-weight: bold;
+    color: #667eea;
+    margin-bottom: 5px;
+    font-size: 0.9em;
+}
+
+.info-item .value {
+    font-size: 1.1em;
+    color: #333;
+}
+
+.timeline::before {
+    content: '';
+    position: absolute;
+    left: 10px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: #e0e0e0;
+}
+
+.timeline-item {
+    position: relative;
+    margin-bottom: 25px;
+    padding: 15px;
+    background: #f8f9fa;
+    border-radius: 8px;
+}
+
+.timeline-item::before {
+    content: '';
+    position: absolute;
+    left: -25px;
+    top: 20px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #667eea;
+    border: 3px solid white;
+    box-shadow: 0 0 0 2px #667eea;
+}
+
+.timeline-item .timestamp {
+    font-size: 0.9em;
+    color: #666;
+    margin-bottom: 5px;
+}
+
+.timeline-item .status {
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+
+.timeline-item .notes {
+    color: #555;
+    font-style: italic;
+}
+</style>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Auto-track if tracking number is in URL
+    const urlParams = new URLSearchParams(window.location.search);
+    const trackParam = urlParams.get('track');
+    if (trackParam) {
+        window.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('trackingNumber').value = trackParam;
+            const form = document.getElementById('trackForm');
+            const submitEvent = new Event('submit', { bubbles: true, cancelable: true });
+            form.dispatchEvent(submitEvent);
+        });
+    }
+    
+    document.getElementById('trackForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        const trackingNumber = document.getElementById('trackingNumber').value.trim();
+        const errorDiv = document.getElementById('errorMessage');
+        const packageInfo = document.getElementById('packageInfo');
+        const packageDetails = document.getElementById('packageDetails');
+        const trackingHistory = document.getElementById('trackingHistory');
+        
+        // Hide previous results and errors
+        errorDiv.style.display = 'none';
+        packageInfo.style.display = 'none';
+        packageDetails.innerHTML = '<div class="loading">Loading</div>';
+        
+        try {
+            const response = await fetch(`/api/track/${trackingNumber}`);
+            const data = await response.json();
+            
+            if (!response.ok) {
+                throw new Error(data.error || 'Failed to track package');
+            }
+            
+            // Display package information
+            const package = data.package;
+            packageDetails.innerHTML = `
+                <div class="info-item">
+                    <label>Tracking Number</label>
+                    <div class="value">${package.tracking_number}</div>
+                </div>
+                <div class="info-item">
+                    <label>Status</label>
+                    <div class="value">
+                        <span class="status-badge status-${package.status}">${package.status}</span>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <label>Customer</label>
+                    <div class="value">${package.customer_first} ${package.customer_last}</div>
+                </div>
+                <div class="info-item">
+                    <label>Recipient</label>
+                    <div class="value">${package.recipient_first} ${package.recipient_last}</div>
+                </div>
+                <div class="info-item">
+                    <label>Service Type</label>
+                    <div class="value">${package.service_name}</div>
+                </div>
+                <div class="info-item">
+                    <label>Package Type</label>
+                    <div class="value">${package.type_name}</div>
+                </div>
+                <div class="info-item">
+                    <label>Weight</label>
+                    <div class="value">${package.weight_kg} kg</div>
+                </div>
+                <div class="info-item">
+                    <label>Created Date</label>
+                    <div class="value">${new Date(package.created_date).toLocaleString()}</div>
+                </div>
+                <div class="info-item">
+                    <label>Promised Delivery</label>
+                    <div class="value">${new Date(package.promised_delivery_date).toLocaleDateString()}</div>
+                </div>
+                ${package.actual_delivery_date ? `
+                <div class="info-item">
+                    <label>Actual Delivery</label>
+                    <div class="value">${new Date(package.actual_delivery_date).toLocaleDateString()}</div>
+                </div>
+                ` : ''}
+            `;
+            
+            // Display tracking history
+            if (data.tracking_history && data.tracking_history.length > 0) {
+                trackingHistory.innerHTML = data.tracking_history.map(item => `
+                    <div class="timeline-item">
+                        <div class="timestamp">${new Date(item.timestamp).toLocaleString()}</div>
+                        <div class="status">${item.status}</div>
+                        <div class="notes">${item.notes || 'No notes'}</div>
+                        ${item.warehouse_name ? `<div style="margin-top: 5px; color: #666;">📍 ${item.warehouse_name}</div>` : ''}
+                        ${item.truck_number ? `<div style="margin-top: 5px; color: #666;">🚚 Truck: ${item.truck_number}</div>` : ''}
+                    </div>
+                `).join('');
+            } else {
+                trackingHistory.innerHTML = '<p style="color: #666; font-style: italic;">No tracking history available</p>';
+            }
+            
+            packageInfo.style.display = 'block';
+            
+        } catch (error) {
+            errorDiv.textContent = error.message;
+            errorDiv.style.display = 'block';
+        }
+    });
+</script>
+{% endblock %}

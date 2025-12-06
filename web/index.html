@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Package Delivery Company - Tracking System</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>📦 Package Delivery Company</h1>
+            <nav>
+                <ul>
+                    <li><a href="#track" class="nav-link active">Track Package</a></li>
+                    <li><a href="#create" class="nav-link">Create Shipment</a></li>
+                    <li><a href="#billing" class="nav-link">Billing</a></li>
+                    <li><a href="#reports" class="nav-link">Reports</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Track Package Section -->
+        <section id="track" class="section active">
+            <h2>Track Package</h2>
+            <div class="form-group">
+                <label for="tracking-number">Enter Tracking Number:</label>
+                <input type="text" id="tracking-number" placeholder="e.g., TRK-2024-001" required>
+                <button onclick="trackPackage()">Track</button>
+            </div>
+            <div id="tracking-results" class="results"></div>
+        </section>
+
+        <!-- Create Shipment Section -->
+        <section id="create" class="section">
+            <h2>Create New Shipment</h2>
+            <form id="shipment-form" onsubmit="createShipment(event)">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="customer-id">Customer ID:</label>
+                        <input type="number" id="customer-id" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="recipient-id">Recipient ID:</label>
+                        <input type="number" id="recipient-id" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="service-type">Service Type:</label>
+                        <select id="service-type" required>
+                            <option value="">Select Service</option>
+                            <option value="1">Overnight Express</option>
+                            <option value="2">Second Day</option>
+                            <option value="3">Standard Ground</option>
+                            <option value="4">International Express</option>
+                            <option value="5">International Standard</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="package-type">Package Type:</label>
+                        <select id="package-type" required>
+                            <option value="">Select Package Type</option>
+                            <option value="1">Flat Envelope</option>
+                            <option value="2">Small Box</option>
+                            <option value="3">Medium Box</option>
+                            <option value="4">Large Box</option>
+                            <option value="5">Oversized</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="weight">Weight (kg):</label>
+                        <input type="number" id="weight" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="declared-value">Declared Value ($):</label>
+                        <input type="number" id="declared-value" step="0.01">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="contents">Contents Description:</label>
+                    <textarea id="contents" rows="3"></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="is-hazardous"> Hazardous Materials
+                        </label>
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="is-international"> International Shipment
+                        </label>
+                    </div>
+                </div>
+                <button type="submit">Create Shipment</button>
+            </form>
+            <div id="shipment-results" class="results"></div>
+        </section>
+
+        <!-- Billing Section -->
+        <section id="billing" class="section">
+            <h2>Billing Information</h2>
+            <div class="form-group">
+                <label for="billing-customer-id">Customer ID:</label>
+                <input type="number" id="billing-customer-id" required>
+                <button onclick="viewBilling()">View Bills</button>
+            </div>
+            <div class="form-group">
+                <label for="billing-month">Month:</label>
+                <select id="billing-month">
+                    <option value="11">November</option>
+                    <option value="10">October</option>
+                    <option value="9">September</option>
+                </select>
+                <label for="billing-year">Year:</label>
+                <select id="billing-year">
+                    <option value="2024">2024</option>
+                    <option value="2023">2023</option>
+                </select>
+            </div>
+            <div id="billing-results" class="results"></div>
+        </section>
+
+        <!-- Reports Section -->
+        <section id="reports" class="section">
+            <h2>Reports & Analytics</h2>
+            <div class="report-buttons">
+                <button onclick="generateReport('top-customers')">Top Customers (Packages)</button>
+                <button onclick="generateReport('top-spenders')">Top Spenders</button>
+                <button onclick="generateReport('late-deliveries')">Late Deliveries</button>
+                <button onclick="generateReport('street-customers')">Street with Most Customers</button>
+            </div>
+            <div id="report-results" class="results"></div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2024 Package Delivery Company - CSC 411/511 Course Project</p>
+        </div>
+    </footer>
+
+    <script src="js/app.js"></script>
+</body>
+</html>
+
+
+
+

@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block title %}Reports - Package Delivery System{% endblock %}
+{% block subtitle %}View system reports and analytics{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Top Customers by Packages</h2>
+    <div id="topCustomers" class="loading">Loading...</div>
+</div>
+
+<div class="card">
+    <h2>Top Customers by Spending</h2>
+    <div id="topSpenders" class="loading">Loading...</div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Load top customers
+    async function loadTopCustomers() {
+        try {
+            const response = await fetch('/api/reports/top-customers');
+            const data = await response.json();
+            
+            const div = document.getElementById('topCustomers');
+            
+            if (data.customers && data.customers.length > 0) {
+                let html = `
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Rank</th>
+                                <th>Customer Name</th>
+                                <th>Total Packages</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                `;
+                
+                data.customers.forEach((customer, index) => {
+                    html += `
+                        <tr>
+                            <td>${index + 1}</td>
+                            <td>${customer.first_name} ${customer.last_name}</td>
+                            <td>${customer.total_packages}</td>
+                        </tr>
+                    `;
+                });
+                
+                html += '</tbody></table>';
+                div.innerHTML = html;
+            } else {
+                div.innerHTML = '<p style="color: #666; font-style: italic;">No data available</p>';
+            }
+        } catch (error) {
+            document.getElementById('topCustomers').innerHTML = '<div class="error">Failed to load data: ' + error.message + '</div>';
+        }
+    }
+
+    // Load top spenders
+    async function loadTopSpenders() {
+        try {
+            const response = await fetch('/api/reports/top-spenders');
+            const data = await response.json();
+            
+            const div = document.getElementById('topSpenders');
+            
+            if (data.customers && data.customers.length > 0) {
+                let html = `
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Rank</th>
+                                <th>Customer Name</th>
+                                <th>Total Spent</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                `;
+                
+                data.customers.forEach((customer, index) => {
+                    html += `
+                        <tr>
+                            <td>${index + 1}</td>
+                            <td>${customer.first_name} ${customer.last_name}</td>
+                            <td>$${parseFloat(customer.total_spent).toFixed(2)}</td>
+                        </tr>
+                    `;
+                });
+                
+                html += '</tbody></table>';
+                div.innerHTML = html;
+            } else {
+                div.innerHTML = '<p style="color: #666; font-style: italic;">No data available</p>';
+            }
+        } catch (error) {
+            document.getElementById('topSpenders').innerHTML = '<div class="error">Failed to load data: ' + error.message + '</div>';
+        }
+    }
+    
+    // Load data on page load
+    loadTopCustomers();
+    loadTopSpenders();
+</script>
+{% endblock %}
+

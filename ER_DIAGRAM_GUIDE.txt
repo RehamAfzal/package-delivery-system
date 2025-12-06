@@ -1,0 +1,202 @@
+E-R DIAGRAM CREATION GUIDE
+==========================
+
+TOOLS TO USE:
+-------------
+1. PowerPoint (Recommended - Easy to use, good for submission)
+2. draw.io (Free online tool: https://app.diagrams.net/)
+3. Lucidchart (Free with student account)
+4. MySQL Workbench (Has built-in E-R diagram tool)
+
+RECOMMENDED: PowerPoint - Easy to export as PDF/image, professional looking
+
+ENTITIES (13 Total):
+-------------------
+1. Customer
+   - Attributes: customer_id (PK), first_name, last_name, email, phone, 
+     customer_type (CONTRACT/ONETIME), account_number, credit_card_number, created_date
+
+2. Address
+   - Attributes: address_id (PK), street_address, city, state, zip_code, 
+     country, address_type (SHIPPING/BILLING/BOTH), is_primary
+
+3. Recipient
+   - Attributes: recipient_id (PK), first_name, last_name, email, phone
+
+4. Package
+   - Attributes: package_id (PK), tracking_number, weight_kg, declared_value, 
+     contents_description, is_hazardous, is_international, customs_declaration,
+     created_date, promised_delivery_date, actual_delivery_date, status
+
+5. PackageType
+   - Attributes: package_type_id (PK), type_name, max_weight_kg, max_dimensions, base_price
+
+6. ServiceType
+   - Attributes: service_id (PK), service_name, delivery_days, base_price, 
+     price_per_kg, description
+
+7. PackageTracking
+   - Attributes: tracking_id (PK), location_type, status, timestamp, notes
+
+8. Billing
+   - Attributes: billing_id (PK), base_charge, weight_charge, additional_charges, 
+     total_charge, payment_method, payment_date, billing_month, billing_year, is_paid
+
+9. Warehouse
+   - Attributes: warehouse_id (PK), warehouse_code, name, capacity
+
+10. Truck
+    - Attributes: truck_id (PK), truck_number, license_plate, capacity_kg, is_active
+
+11. Employee
+    - Attributes: employee_id (PK), first_name, last_name, email, phone, 
+      employee_type (DRIVER/WAREHOUSE_STAFF/MANAGER/ADMIN), hire_date
+
+12. TruckAssignment
+    - Attributes: assignment_id (PK), assignment_date, end_date, is_active
+
+13. Shipment
+    - Attributes: shipment_id (PK), pickup_date, delivery_date, delivery_signature, 
+      delivery_notes
+
+RELATIONSHIPS:
+-------------
+1. Customer --(1:N)--> Address
+   - One customer can have many addresses
+   - Relationship: "has"
+
+2. Customer --(1:N)--> Package
+   - One customer can ship many packages
+   - Relationship: "ships"
+
+3. Customer --(1:N)--> Billing
+   - One customer can have many bills
+   - Relationship: "receives"
+
+4. Address --(1:1)--> Recipient
+   - One address belongs to one recipient
+   - Relationship: "located_at"
+
+5. Recipient --(1:N)--> Package
+   - One recipient can receive many packages
+   - Relationship: "receives"
+
+6. PackageType --(1:N)--> Package
+   - One package type can be used for many packages
+   - Relationship: "categorizes"
+
+7. ServiceType --(1:N)--> Package
+   - One service type can be used for many packages
+   - Relationship: "provides"
+
+8. ServiceType --(1:N)--> Billing
+   - One service type can appear in many bills
+   - Relationship: "charged_for"
+
+9. Package --(1:N)--> PackageTracking
+   - One package has many tracking records
+   - Relationship: "tracked_by"
+
+10. Package --(1:1)--> Billing
+    - One package has one billing record
+    - Relationship: "billed_as"
+
+11. Package --(1:N)--> Shipment
+    - One package can have multiple shipments (if returned/reshipped)
+    - Relationship: "shipped_via"
+
+12. Warehouse --(1:N)--> PackageTracking
+    - One warehouse can have many tracking records
+    - Relationship: "stores"
+
+13. Warehouse --(1:N)--> Truck
+    - One warehouse can have many trucks
+    - Relationship: "houses"
+
+14. Truck --(1:N)--> PackageTracking
+    - One truck can carry many packages (tracking records)
+    - Relationship: "transports"
+
+15. Truck --(1:N)--> Shipment
+    - One truck can make many shipments
+    - Relationship: "delivers"
+
+16. Truck --(1:N)--> TruckAssignment
+    - One truck can have many assignments
+    - Relationship: "assigned_to"
+
+17. Employee --(1:N)--> TruckAssignment
+    - One employee can have many truck assignments
+    - Relationship: "assigned"
+
+18. Address --(1:1)--> Warehouse
+    - One address for one warehouse
+    - Relationship: "located_at"
+
+CARDINALITIES SUMMARY:
+--------------------
+- Customer to Address: 1 to Many (1:N)
+- Customer to Package: 1 to Many (1:N)
+- Customer to Billing: 1 to Many (1:N)
+- Recipient to Package: 1 to Many (1:N)
+- PackageType to Package: 1 to Many (1:N)
+- ServiceType to Package: 1 to Many (1:N)
+- ServiceType to Billing: 1 to Many (1:N)
+- Package to PackageTracking: 1 to Many (1:N)
+- Package to Billing: 1 to One (1:1)
+- Package to Shipment: 1 to Many (1:N)
+- Warehouse to PackageTracking: 1 to Many (1:N)
+- Warehouse to Truck: 1 to Many (1:N)
+- Truck to PackageTracking: 1 to Many (1:N)
+- Truck to Shipment: 1 to Many (1:N)
+- Truck to TruckAssignment: 1 to Many (1:N)
+- Employee to TruckAssignment: 1 to Many (1:N)
+- Address to Recipient: 1 to One (1:1)
+- Address to Warehouse: 1 to One (1:1)
+
+STEP-BY-STEP INSTRUCTIONS FOR POWERPOINT:
+----------------------------------------
+1. Open PowerPoint
+2. Create a new blank presentation
+3. Go to Insert > Shapes to add:
+   - Rectangles for entities
+   - Diamonds for relationships
+   - Lines to connect them
+
+4. For each entity:
+   - Draw a rectangle
+   - Write entity name at top (bold)
+   - List attributes below
+   - Underline primary key attributes
+
+5. For each relationship:
+   - Draw a diamond
+   - Write relationship name inside
+
+6. Connect entities to relationships with lines
+   - Add cardinality notation (1, N, M) on lines
+   - Use "1" for one side, "N" or "M" for many side
+
+7. Arrange everything clearly (use grid/snap to align)
+8. Add a title: "Package Delivery System - E-R Diagram"
+9. Save as PDF for submission
+
+ALTERNATIVE: Use draw.io
+------------------------
+1. Go to https://app.diagrams.net/
+2. Choose "Create New Diagram"
+3. Select "Entity Relation" template
+4. Drag entities and relationships from the left panel
+5. Connect them and add attributes
+6. Export as PDF or PNG
+
+IMPORTANT NOTES:
+---------------
+- Make sure all entities from the requirements are included
+- Show all relationships clearly
+- Indicate primary keys (underline or mark with PK)
+- Show foreign keys (mark with FK)
+- Use proper cardinality notation (1, N, M)
+- Keep it readable and well-organized
+- Use consistent shapes and colors
+

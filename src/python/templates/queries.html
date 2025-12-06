@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+
+{% block title %}Required Queries - Package Delivery System{% endblock %}
+{% block subtitle %}Test all required database queries{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Required Queries</h2>
+    
+    <div style="margin-bottom: 30px;">
+        <h3>1. Truck Crash Scenario (Truck 1721)</h3>
+        <p>Find all customers, recipients, and last successful delivery for a truck crash.</p>
+        <div class="form-row">
+            <div class="form-group">
+                <label for="truck_number">Truck Number</label>
+                <input type="text" id="truck_number" value="1721" placeholder="Enter truck number">
+            </div>
+            <div class="form-group" style="display: flex; align-items: flex-end;">
+                <button type="button" class="btn" onclick="runTruckCrashQuery()">Run Query</button>
+            </div>
+        </div>
+        <div id="truckCrashResults"></div>
+    </div>
+
+    <div style="margin-bottom: 30px;">
+        <h3>2. Street with Most Customers</h3>
+        <p>Find the street that has the most customers.</p>
+        <button type="button" class="btn" onclick="runStreetQuery()">Run Query</button>
+        <div id="streetResults" style="margin-top: 15px;"></div>
+    </div>
+
+    <div style="margin-bottom: 30px;">
+        <h3>3. Late Deliveries</h3>
+        <p>Find packages that were not delivered within the promised time.</p>
+        <button type="button" class="btn" onclick="runLateDeliveriesQuery()">Run Query</button>
+        <div id="lateDeliveriesResults" style="margin-top: 15px;"></div>
+    </div>
+
+    <div style="margin-bottom: 30px;">
+        <h3>4. Top Customers by Packages (Past Year)</h3>
+        <p>Already implemented in Reports page.</p>
+        <a href="/reports" class="btn">View Reports</a>
+    </div>
+
+    <div style="margin-bottom: 30px;">
+        <h3>5. Top Customers by Spending (Past Year)</h3>
+        <p>Already implemented in Reports page.</p>
+        <a href="/reports" class="btn">View Reports</a>
+    </div>
+
+    <div style="margin-bottom: 30px;">
+        <h3>6. Billing Queries</h3>
+        <p>Various billing queries are available in the Billing page.</p>
+        <a href="/billing" class="btn">View Billing</a>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    async function runTruckCrashQuery() {
+        const truckNumber = document.getElementById('truck_number').value;
+        const resultsDiv = document.getElementById('truckCrashResults');
+        resultsDiv.innerHTML = '<div class="loading">Loading</div>';
+        
+        try {
+            const response = await fetch(`/api/queries/truck-crash/${truckNumber}`);
+            const data = await response.json();
+            
+            if (!response.ok) {
+                throw new Error(data.error || 'Query failed');
+            }
+            
+            let html = '<h4>Results:</h4>';
+            
+            html += '<div style="margin-top: 15px;"><strong>Customers Affected:</strong>';
+            if (data.customers_affected && data.customers_affected.length > 0) {
+                html += '<table><thead><tr><th>Customer</th><th>Tracking Number</th><th>Status</th></tr></thead><tbody>';
+                data.customers_affected.forEach(c => {
+                    html += `<tr><td>${c.first_name} ${c.last_name}</td><td>${c.tracking_number}</td><td>${c.status}</td></tr>`;
+                });
+                html += '</tbody></table>';
+            } else {
+                html += '<p>No customers found on this truck.</p>';
+            }
+            html += '</div>';
+            
+            html += '<div style="margin-top: 15px;"><strong>Recipients Affected:</strong>';
+            if (data.recipients_affected && data.recipients_affected.length > 0) {
+                html += '<table><thead><tr><th>Recipient</th><th>Tracking Number</th><th>Status</th></tr></thead><tbody>';
+                data.recipients_affected.forEach(r => {
+                    html += `<tr><td>${r.first_name} ${r.last_name}</td><td>${r.tracking_number}</td><td>${r.status}</td></tr>`;
+                });
+                html += '</tbody></table>';
+            } else {
+                html += '<p>No recipients found on this truck.</p>';
+            }
+            html += '</div>';
+            
+            html += '<div style="margin-top: 15px;"><strong>Last Successful Delivery:</strong>';
+            if (data.last_successful_delivery) {
+                const ld = data.last_successful_delivery;
+                html += `<p>Tracking: ${ld.tracking_number}</p>`;
+                html += `<p>Customer: ${ld.customer_first} ${ld.customer_last}</p>`;
+                html += `<p>Recipient: ${ld.recipient_first} ${ld.recipient_last}</p>`;
+                html += `<p>Delivered: ${new Date(ld.timestamp).toLocaleString()}</p>`;
+            } else {
+                html += '<p>No previous deliveries found for this truck.</p>';
+            }
+            html += '</div>';
+            
+            resultsDiv.innerHTML = html;
+        } catch (error) {
+            resultsDiv.innerHTML = `<div class="error">Error: ${error.message}</div>`;
+        }
+    }
+
+    async function runStreetQuery() {
+        const resultsDiv = document.getElementById('streetResults');
+        resultsDiv.innerHTML = '<div class="loading">Loading</div>';
+        
+        try {
+            const response = await fetch('/api/queries/street-most-customers');
+            const data = await response.json();
+            
+            if (!response.ok) {
+                throw new Error(data.error || 'Query failed');
+            }
+            
+            if (data.street) {
+                resultsDiv.innerHTML = `
+                    <h4>Result:</h4>
+                    <p><strong>Street:</strong> ${data.street.street || 'N/A'}</p>
+                    <p><strong>Customer Count:</strong> ${data.street.customer_count}</p>
+                    <p><strong>Customers:</strong> ${data.street.customers || 'N/A'}</p>
+                `;
+            } else {
+                resultsDiv.innerHTML = '<p>No data found.</p>';
+            }
+        } catch (error) {
+            resultsDiv.innerHTML = `<div class="error">Error: ${error.message}</div>`;
+        }
+    }
+
+    async function runLateDeliveriesQuery() {
+        const resultsDiv = document.getElementById('lateDeliveriesResults');
+        resultsDiv.innerHTML = '<div class="loading">Loading</div>';
+        
+        try {
+            const response = await fetch('/api/queries/late-deliveries');
+            const data = await response.json();
+            
+            if (!response.ok) {
+                throw new Error(data.error || 'Query failed');
+            }
+            
+            if (data.late_packages && data.late_packages.length > 0) {
+                let html = `<h4>Found ${data.late_packages.length} late package(s):</h4>`;
+                html += '<table><thead><tr><th>Tracking</th><th>Customer</th><th>Recipient</th><th>Promised</th><th>Actual</th><th>Days Late</th></tr></thead><tbody>';
+                data.late_packages.forEach(pkg => {
+                    const promised = new Date(pkg.promised_delivery_date).toLocaleDateString();
+                    const actual = pkg.actual_delivery_date ? new Date(pkg.actual_delivery_date).toLocaleDateString() : 'Not delivered';
+                    html += `<tr>
+                        <td>${pkg.tracking_number}</td>
+                        <td>${pkg.customer_first} ${pkg.customer_last}</td>
+                        <td>${pkg.recipient_first} ${pkg.recipient_last}</td>
+                        <td>${promised}</td>
+                        <td>${actual}</td>
+                        <td>${pkg.days_late}</td>
+                    </tr>`;
+                });
+                html += '</tbody></table>';
+                resultsDiv.innerHTML = html;
+            } else {
+                resultsDiv.innerHTML = '<p>No late deliveries found. All packages were delivered on time!</p>';
+            }
+        } catch (error) {
+            resultsDiv.innerHTML = `<div class="error">Error: ${error.message}</div>`;
+        }
+    }
+</script>
+{% endblock %}
+

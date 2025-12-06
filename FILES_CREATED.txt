@@ -1,0 +1,111 @@
+# Package Delivery System - Files Created/Modified
+
+This document lists all files created or modified for the Package Delivery System project.
+
+## Main Application Files
+
+### Backend (Python/Flask)
+- **`src/python/app.py`** - Main Flask application
+  - Added routes: `/create-shipment`, `/billing`, `/reports`
+  - Added API endpoint: `/api/dropdown-data`
+  - Fixed Decimal/float conversion bug in shipment creation
+  - Updated index route to handle tracking parameter
+
+## Template Files (HTML)
+
+All templates are in `src/python/templates/`:
+
+1. **`templates/base.html`** - Base template with navigation
+   - Navigation menu with links to all pages
+   - Common styling and layout
+   - Active page highlighting
+
+2. **`templates/index.html`** - Package tracking page
+   - Updated to extend base.html
+   - Package tracking form
+   - Package details display
+   - Tracking history timeline
+   - Auto-tracking from URL parameter
+
+3. **`templates/create_shipment.html`** - Create new shipment page
+   - Form with all required fields
+   - Dropdown menus for customers, recipients, services, package types
+   - Form validation
+   - Success/error messaging
+
+4. **`templates/billing.html`** - Billing information page
+   - Customer selection
+   - Month/year filtering
+   - Billing table with charges
+   - Payment status display
+
+5. **`templates/reports.html`** - Reports and analytics page
+   - Top customers by packages
+   - Top customers by spending
+   - Data tables with rankings
+
+## Utility Scripts
+
+1. **`src/python/insert_test_data.py`** - Script to insert test data into database
+   - Creates test customers, recipients, and packages
+   - Checks for existing data before inserting
+
+2. **`src/python/create_2025_package.py`** - Script to create 2025 test packages
+   - Creates package with tracking number TRK-2025-001
+
+3. **`src/python/get_ids.py`** - Script to view available IDs for creating shipments
+   - Lists customers, recipients, services, and package types
+
+## API Endpoints
+
+### Web Pages
+- `GET /` - Track package page
+- `GET /create-shipment` - Create shipment page
+- `GET /billing` - Billing page
+- `GET /reports` - Reports page
+
+### API Endpoints
+- `GET /api/track/<tracking_number>` - Track a package
+- `POST /api/shipment` - Create a new shipment
+- `GET /api/billing/<customer_id>` - Get billing information
+- `GET /api/reports/top-customers` - Get top customers by packages
+- `GET /api/reports/top-spenders` - Get top customers by spending
+- `GET /api/dropdown-data` - Get data for form dropdowns
+
+## Database Configuration
+
+The application uses MySQL with the following configuration:
+- Host: localhost
+- Database: package_delivery
+- User: app_user
+- Password: app_password_2025
+
+## How to Run
+
+1. Start MySQL database
+2. Run Flask application:
+   ```bash
+   cd src/python
+   python app.py
+   ```
+3. Open browser to: `http://127.0.0.1:5000`
+
+## Features Implemented
+
+✅ Package tracking with full history
+✅ Create new shipments via web form
+✅ View customer billing information
+✅ View reports (top customers, top spenders)
+✅ Navigation between all pages
+✅ Responsive design
+✅ Error handling
+✅ Form validation
+
+## Files Status
+
+All files have been saved to your device in:
+- `C:\Users\reham\package-delivery-system\src\python\`
+- `C:\Users\reham\package-delivery-system\src\python\templates\`
+
+Last Updated: December 5, 2025
+

@@ -1,0 +1,197 @@
+{% extends "base.html" %}
+
+{% block title %}Create Shipment - Package Delivery System{% endblock %}
+{% block subtitle %}Create a new shipment{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Create New Shipment</h2>
+    <form id="shipmentForm">
+        <div class="form-row">
+            <div class="form-group">
+                <label for="customer_id">Customer *</label>
+                <select id="customer_id" required>
+                    <option value="">Loading...</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="recipient_id">Recipient *</label>
+                <select id="recipient_id" required>
+                    <option value="">Loading...</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="service_id">Service Type *</label>
+                <select id="service_id" required>
+                    <option value="">Loading...</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="package_type_id">Package Type *</label>
+                <select id="package_type_id" required>
+                    <option value="">Loading...</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="weight_kg">Weight (kg) *</label>
+                <input type="number" id="weight_kg" step="0.1" min="0.1" required>
+            </div>
+            <div class="form-group">
+                <label for="declared_value">Declared Value ($)</label>
+                <input type="number" id="declared_value" step="0.01" min="0">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="contents">Contents Description</label>
+            <input type="text" id="contents" placeholder="e.g., Electronics, Books, etc.">
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label>
+                    <input type="checkbox" id="is_hazardous" style="width: auto; margin-right: 8px;">
+                    Hazardous Material
+                </label>
+            </div>
+            <div class="form-group">
+                <label>
+                    <input type="checkbox" id="is_international" style="width: auto; margin-right: 8px;">
+                    International Shipment
+                </label>
+            </div>
+        </div>
+
+        <button type="submit" class="btn" style="width: 100%; margin-top: 20px;">Create Shipment</button>
+    </form>
+
+    <div id="errorMessage" class="error" style="display: none;"></div>
+    <div id="successMessage" class="success" style="display: none;"></div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Load dropdown data
+    async function loadDropdownData() {
+        try {
+            const response = await fetch('/api/dropdown-data');
+            const data = await response.json();
+            
+            // Populate customers
+            const customerSelect = document.getElementById('customer_id');
+            customerSelect.innerHTML = '<option value="">Select Customer</option>';
+            data.customers.forEach(customer => {
+                const option = document.createElement('option');
+                option.value = customer.customer_id;
+                option.textContent = `${customer.first_name} ${customer.last_name} (${customer.customer_type})`;
+                customerSelect.appendChild(option);
+            });
+            
+            // Populate recipients
+            const recipientSelect = document.getElementById('recipient_id');
+            recipientSelect.innerHTML = '<option value="">Select Recipient</option>';
+            data.recipients.forEach(recipient => {
+                const option = document.createElement('option');
+                option.value = recipient.recipient_id;
+                option.textContent = `${recipient.first_name} ${recipient.last_name}`;
+                recipientSelect.appendChild(option);
+            });
+            
+            // Populate services
+            const serviceSelect = document.getElementById('service_id');
+            serviceSelect.innerHTML = '<option value="">Select Service</option>';
+            data.services.forEach(service => {
+                const option = document.createElement('option');
+                option.value = service.service_id;
+                option.textContent = `${service.service_name} (${service.delivery_days} days) - $${service.base_price} + $${service.price_per_kg}/kg`;
+                serviceSelect.appendChild(option);
+            });
+            
+            // Populate package types
+            const packageTypeSelect = document.getElementById('package_type_id');
+            packageTypeSelect.innerHTML = '<option value="">Select Package Type</option>';
+            data.package_types.forEach(type => {
+                const option = document.createElement('option');
+                option.value = type.package_type_id;
+                option.textContent = type.type_name;
+                packageTypeSelect.appendChild(option);
+            });
+        } catch (error) {
+            document.getElementById('errorMessage').textContent = 'Failed to load form data: ' + error.message;
+            document.getElementById('errorMessage').style.display = 'block';
+        }
+    }
+
+    // Handle form submission
+    document.getElementById('shipmentForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        const errorDiv = document.getElementById('errorMessage');
+        const successDiv = document.getElementById('successMessage');
+        const submitBtn = e.target.querySelector('button[type="submit"]');
+        
+        errorDiv.style.display = 'none';
+        successDiv.style.display = 'none';
+        
+        const formData = {
+            customer_id: parseInt(document.getElementById('customer_id').value),
+            recipient_id: parseInt(document.getElementById('recipient_id').value),
+            service_id: parseInt(document.getElementById('service_id').value),
+            package_type_id: parseInt(document.getElementById('package_type_id').value),
+            weight_kg: parseFloat(document.getElementById('weight_kg').value),
+            declared_value: document.getElementById('declared_value').value ? parseFloat(document.getElementById('declared_value').value) : null,
+            contents: document.getElementById('contents').value || null,
+            is_hazardous: document.getElementById('is_hazardous').checked,
+            is_international: document.getElementById('is_international').checked
+        };
+        
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Creating...';
+        
+        try {
+            const response = await fetch('/api/shipment', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(formData)
+            });
+            
+            const data = await response.json();
+            
+            if (!response.ok) {
+                throw new Error(data.error || 'Failed to create shipment');
+            }
+            
+            successDiv.innerHTML = `
+                <strong>Shipment Created Successfully!</strong><br>
+                Tracking Number: <strong>${data.tracking_number}</strong><br>
+                Total Charge: <strong>$${data.total_charge.toFixed(2)}</strong><br>
+                <a href="/?track=${data.tracking_number}" style="color: #3a3; text-decoration: underline;">Track this package</a>
+            `;
+            successDiv.style.display = 'block';
+            
+            // Reset form
+            e.target.reset();
+            
+        } catch (error) {
+            errorDiv.textContent = error.message;
+            errorDiv.style.display = 'block';
+        } finally {
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Create Shipment';
+        }
+    });
+    
+    // Load data on page load
+    loadDropdownData();
+</script>
+{% endblock %}
+
